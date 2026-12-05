@@ -1,0 +1,56 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-brand-50: #effcf9;
+  --color-brand-100: #c9f5ec;
+  --color-brand-200: #94e9da;
+  --color-brand-300: #57d5c3;
+  --color-brand-500: #14a594;
+  --color-brand-600: #0c8579;
+  --color-brand-700: #0e6a62;
+  --color-brand-800: #10554f;
+  --color-brand-900: #0b3b37;
+  --color-ink: #0f1d2b;
+  --color-sun: #ffb020;
+  --color-sun-50: #fff7e6;
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  background: #f4f7f8;
+  color: var(--color-ink);
+}
+
+@utility card {
+  @apply rounded-2xl bg-white shadow-[0_1px_2px_rgba(15,29,43,0.06),0_4px_16px_rgba(15,29,43,0.05)] ring-1 ring-slate-200/70;
+}
+
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50;
+}
+@utility btn-primary {
+  @apply btn bg-brand-600 text-white hover:bg-brand-700;
+}
+@utility btn-sun {
+  @apply btn bg-sun text-ink hover:brightness-95;
+}
+@utility btn-ghost {
+  @apply btn text-brand-700 ring-1 ring-brand-200 hover:bg-brand-50;
+}
+
+@utility field {
+  @apply w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none transition placeholder:text-slate-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-100;
+}
+
+@utility label {
+  @apply mb-1 block text-xs font-medium uppercase tracking-wide text-slate-500;
+}
+
+@utility chip {
+  @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium;
+}
