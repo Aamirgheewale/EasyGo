@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Icon } from "@/components/Icon";
 import { PageBody, PageHero } from "@/components/PageHero";
-import { SearchForm } from "@/components/SearchForm";
+import { TatkalAssistant } from "./TatkalAssistant";
 
-export const metadata: Metadata = { title: "Tatkal booking" };
+export const metadata: Metadata = { title: "Tatkal assistant" };
 
 const CHARGES: [string, string, string][] = [
   ["Second Sitting (2S)", "10% of base fare", "₹10 – ₹15"],
@@ -14,21 +15,19 @@ const CHARGES: [string, string, string][] = [
   ["Executive Chair Car (EC)", "30% of base fare", "₹400 – ₹500"],
 ];
 
-const TIPS = [
-  "Save your travellers' details beforehand so the form takes seconds.",
-  "Sign in a few minutes before the window opens. Seats can sell out in under a minute.",
-  "UPI is usually the fastest way to pay.",
-  "Tatkal tickets can't be refunded once confirmed, except in special cases.",
-  "Up to 4 travellers per PNR in Tatkal quota.",
-];
-
 export default function TatkalPage() {
   return (
     <>
-      <PageHero title="Tatkal Booking" subtitle="A last-minute quota that opens the day before the journey. Search with Tatkal quota below." />
+      <PageHero
+        title="Tatkal assistant"
+        subtitle="Predicts which train and class gives you the best chance, keeps your details ready for one-tap booking, and lets you practise the 10 AM rush."
+      />
       <PageBody>
-        <SearchForm quota="TQ" />
-        <div className="mt-8 grid gap-6 lg:grid-cols-2">
+        <Suspense fallback={<div className="card h-96 animate-pulse" />}>
+          <TatkalAssistant />
+        </Suspense>
+
+        <div className="mt-10 grid gap-6 lg:grid-cols-2">
           <div className="card p-6">
             <h2 className="flex items-center gap-2 font-semibold">
               <Icon name="clock" className="h-5 w-5 text-brand-600" /> Booking windows
@@ -45,9 +44,12 @@ export default function TatkalPage() {
                 <p className="text-xs text-slate-500">one day before travel</p>
               </div>
             </div>
-            <h3 className="mt-6 text-sm font-semibold">Quick tips</h3>
-            <ul className="mt-2 space-y-2 text-sm text-slate-600">
-              {TIPS.map((t) => (
+            <ul className="mt-5 space-y-2 text-sm text-slate-600">
+              {[
+                "Up to 4 travellers per PNR in Tatkal quota.",
+                "Confirmed Tatkal tickets aren't refundable.",
+                "Seats are released by class, so AC and Sleeper rushes happen an hour apart.",
+              ].map((t) => (
                 <li key={t} className="flex gap-2">
                   <Icon name="check" className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" /> {t}
                 </li>

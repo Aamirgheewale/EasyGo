@@ -24,6 +24,8 @@ const PATHS: Record<string, string> = {
   arrow: "M5 12h14m-6-6 6 6-6 6",
   food: "M7 3v8a2 2 0 0 0 2 2v8M5 3v5a2 2 0 0 0 2 2m4-7v5a2 2 0 0 1-2 2m8-7c-1.7 0-3 2-3 5s1.3 4 3 4v8",
   filter: "M4 5h16l-6 8v5l-4 2v-7L4 5Z",
+  sparkle: "M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8L12 3Zm7 11 .9 2.1 2.1.9-2.1.9L19 20l-.9-2.1-2.1-.9 2.1-.9L19 14Z",
+  send: "M4 12 20 4l-6 16-3-7-7-1Z",
 };
 
 export function Icon({ name, className = "h-5 w-5" }: { name: keyof typeof PATHS | string; className?: string }) {

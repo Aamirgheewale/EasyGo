@@ -97,10 +97,12 @@ export function createBooking(args: {
   contact: { email: string; phone: string };
   extras: { flexCancel: boolean; insurance: boolean };
   pnr?: string;
+  /** Use this availability instead of the general one (e.g. a Tatkal rush). */
+  avail?: Availability;
 }): Booking | { error: string } {
   const j = journeyOn(args.train, args.from, args.to, args.date);
   if (!j) return { error: "This train does not run between these stations." };
-  const avail = getAvailability(args.train, args.date, args.cls, args.quota);
+  const avail = args.avail ?? getAvailability(args.train, args.date, args.cls, args.quota);
   if (!avail.bookable) return { error: `Booking not possible: ${avail.label}.` };
   const pnr = args.pnr ?? newPNR();
   const statuses = allocate(pnr, args.train, args.cls, avail, args.passengers);

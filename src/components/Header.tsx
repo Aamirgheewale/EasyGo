@@ -9,6 +9,8 @@ const NAV = [
   { href: "/", label: "Trains", icon: "train" },
   { href: "/trains/pnr-status", label: "PNR Status", icon: "ticket" },
   { href: "/trains/live-status", label: "Live Status", icon: "live" },
+  { href: "/trains/tatkal", label: "Tatkal", icon: "bolt" },
+  { href: "/trains/class-guide", label: "Class Guide", icon: "seat" },
   { href: "/trains/bookings", label: "My Trips", icon: "list" },
 ];
 
@@ -38,7 +40,7 @@ export function Header() {
         <Link href="/" aria-label="EasyGo home">
           <Logo />
         </Link>
-        <nav className="hidden items-center gap-1 md:flex">
+        <nav className="hidden items-center gap-1 lg:flex">
           {NAV.map((n) => (
             <Link
               key={n.href}
@@ -52,12 +54,12 @@ export function Header() {
             </Link>
           ))}
         </nav>
-        <button className="rounded-lg p-2 text-slate-600 md:hidden" onClick={() => setOpen((v) => !v)} aria-label="Menu">
+        <button className="rounded-lg p-2 text-slate-600 lg:hidden" onClick={() => setOpen((v) => !v)} aria-label="Menu">
           <Icon name={open ? "x" : "list"} />
         </button>
       </div>
       {open && (
-        <nav className="border-t border-slate-100 bg-white px-4 py-2 md:hidden">
+        <nav className="border-t border-slate-100 bg-white px-4 py-2 lg:hidden">
           {NAV.map((n) => (
             <Link key={n.href} href={n.href} onClick={() => setOpen(false)} className="flex items-center gap-3 rounded-lg px-2 py-3 text-sm font-medium text-slate-700">
               <Icon name={n.icon} className="h-4 w-4" /> {n.label}

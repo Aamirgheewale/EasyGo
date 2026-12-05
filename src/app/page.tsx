@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AskBar } from "@/components/AskBar";
 import { Icon } from "@/components/Icon";
 import { QuickLinks } from "@/components/QuickLinks";
 import { SearchForm } from "@/components/SearchForm";
@@ -8,7 +9,7 @@ import { POPULAR_ROUTES } from "@/lib/search";
 const PERKS = [
   { icon: "shield", title: "Flexible cancellation", text: "Add EasyGo Flex and get your full fare back if plans change." },
   { icon: "rupee", title: "No hidden fees", text: "The price you see in results is the price you pay." },
-  { icon: "check", title: "Confirmation chances", text: "Every waitlist shows how likely it is to clear." },
+  { icon: "sparkle", title: "Smart assistant", text: "Ask in plain English or Hinglish. Get the best train, class and Tatkal odds." },
   { icon: "headset", title: "Help any time", text: "Day or night, we're here if a trip goes wrong." },
 ];
 
@@ -76,6 +77,7 @@ export default function Home() {
 
       <div className="relative mx-auto -mt-20 max-w-6xl px-4">
         <SearchForm />
+        <AskBar />
 
         <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {PERKS.map((p) => (

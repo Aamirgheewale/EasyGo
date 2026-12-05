@@ -20,9 +20,29 @@ All data is **simulated**. Trains, timetables, fares, availability and live posi
 | Coach position, including where to stand on the platform | `/trains/coach-position` |
 | Find a train by number, name or station | `/trains/find` |
 | Train schedule and route (statically generated for every train) | `/train/[number]` |
-| Tatkal timings and charges, plus a Tatkal-quota search | `/trains/tatkal` |
+| Tatkal assistant: predictions, saved kit, one-tap booking, practice mode | `/trains/tatkal` |
+| Class guide and recommender | `/trains/class-guide` |
 
-### JSON API
+## Smart features (simulated AI)
+
+These run entirely in the browser with rules and scoring, with no API key or model. The logic lives in `src/lib/ai/`, behind small functions a real model could replace later.
+
+| Feature | Where | What it does |
+| --- | --- | --- |
+| **Ask EasyGo** chat | Floating button on every page, and the "Ask" bar on the home page | Understands English and everyday Hinglish ("kal raat Delhi se Mumbai, AC, 3000 ke andar"). Finds and ranks trains, explains classes and berths, plans Tatkal, checks a PNR, tells you where a train is. Handles follow-ups ("cheaper?", "only AC", "what about Sunday"). |
+| **Class guide & recommender** | `/trains/class-guide` | SL / 3E / 3A / 2A / 1A / CC / EC / 2S in plain words, top-view coach layouts, berth codes (LB/MB/UB/SL/SU), a 4-question quiz that recommends a class using real fares and availability, and a side-by-side comparison. |
+| **Tatkal assistant** | `/trains/tatkal` | Predicts how fast each train/class sells out and your odds with or without a saved **Tatkal kit**. Saves travellers and payment for **one-tap booking** with a live countdown, offers a **Plan B** when it fails, and has a **practice mode** that times you against the rush. |
+| **Best Pick badges** | Search results | Labels the best overall, fastest, cheapest likely-to-confirm and best-chance trains, with a one-line reason. Every class tile now shows a plain-language subtitle. |
+
+Modules:
+
+- `ai/parser.ts`: rule-based language understanding (cities and aliases, Hinglish words, dates like "kal"/"parso"/"next Friday", time of day, classes, budget, Tatkal, PNR and train numbers).
+- `ai/assistant.ts`: turns a parsed message plus conversation context into a reply with train cards, links and suggestions.
+- `ai/rank.ts`: blends duration, price, confirmation chance and departure time into one score.
+- `ai/classGuide.ts`: class knowledge base and the weighted recommender.
+- `ai/tatkal.ts`: sell-out and success predictions, the seat countdown during a rush, Plan B, and Tatkal kit storage.
+
+## JSON API
 
 - `GET /api/stations?q=pune`
 - `GET /api/trains/search?from=NDLS&to=MMCT&date=2026-12-20&quota=GN`

@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { nowMin, todayISO } from "./dates";
 import { loadBookings, type Booking } from "./bookings";
+import { loadKit, type TatkalKit } from "./ai/tatkal";
 
 const noop = () => () => {};
 
@@ -52,4 +53,38 @@ export function useBookings(): Booking[] | null {
 
 export function notifyBookingsChanged() {
   listeners.forEach((l) => l());
+}
+
+// ---- seconds clock & Tatkal kit -------------------------------------------
+
+function subscribeSecond(cb: () => void) {
+  const id = setInterval(cb, 250);
+  return () => clearInterval(id);
+}
+
+/** Current IST time in seconds (shifted frame), ticking every second. */
+export function useNowSec(): number | null {
+  return useSyncExternalStore(subscribeSecond, () => Math.floor(Date.now() / 1000) + 330 * 60, () => null);
+}
+
+function subscribeKit(cb: () => void) {
+  window.addEventListener("easygo:kit", cb);
+  window.addEventListener("storage", cb);
+  return () => {
+    window.removeEventListener("easygo:kit", cb);
+    window.removeEventListener("storage", cb);
+  };
+}
+
+let kitCache: { raw: string | null; kit: TatkalKit | null } = { raw: null, kit: null };
+function kitSnapshot(): TatkalKit | null {
+  const raw = window.localStorage.getItem("easygo.tatkalKit.v1");
+  if (raw !== kitCache.raw) kitCache = { raw, kit: loadKit() };
+  return kitCache.kit;
+}
+
+export function useTatkalKit(): TatkalKit | null | undefined {
+  const kit = useSyncExternalStore(subscribeKit, kitSnapshot, () => null);
+  const hydrated = useSyncExternalStore(noop, () => true, () => false);
+  return hydrated ? kit : undefined;
 }

@@ -10,6 +10,8 @@ import { BOOKING_WINDOW_DAYS, getAvailability, routeDayTone, type DayTone } from
 import { addDays, fmtDate, fmtDuration, fmtTime, isISODate, weekday } from "@/lib/dates";
 import { QUOTAS, fareFor, type Quota } from "@/lib/fare";
 import { useToday } from "@/lib/hooks";
+import { BADGE_INFO, rankJourneys, type Badge } from "@/lib/ai/rank";
+import { askEasyGo } from "@/components/AskEasyGo";
 import { TIME_SLOTS, searchJourneys, type Journey } from "@/lib/search";
 import { getStation } from "@/lib/stations";
 import { CLASS_ORDER, TYPE_INFO, type ClassCode } from "@/lib/trains";
@@ -33,7 +35,8 @@ export function SearchResults() {
   const dateParam = sp.get("date");
   const date = isISODate(dateParam) ? dateParam : today ? addDays(today, 1) : null;
 
-  const [classes, setClasses] = useState<ClassCode[]>([]);
+  const presetClass = sp.get("class") as ClassCode | null;
+  const [classes, setClasses] = useState<ClassCode[]>(presetClass && CLASS_ORDER.includes(presetClass) ? [presetClass] : []);
   const [depSlots, setDepSlots] = useState<string[]>([]);
   const [arrSlots, setArrSlots] = useState<string[]>([]);
   const [cats, setCats] = useState<string[]>([]);
@@ -75,6 +78,10 @@ export function SearchResults() {
     .sort((a, b) =>
       sort === "dep" ? a.depMin - b.depMin : sort === "arr" ? a.arrMin - b.arrMin : sort === "dur" ? a.duration - b.duration : a.train.name.localeCompare(b.train.name),
     );
+
+  const ranked = rankJourneys(filtered, quota, today, { classes });
+  const badges = new Map<string, Badge[]>(ranked.map((r) => [r.journey.train.number, r.badges]));
+  const bestWhy = ranked.find((r) => r.badges.includes("best"));
 
   const activeFilters = classes.length + depSlots.length + arrSlots.length + cats.length + (onlyAvl ? 1 : 0);
 
@@ -188,17 +195,37 @@ export function SearchResults() {
             </div>
           </div>
 
+          {bestWhy && (
+            <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl bg-brand-50 p-4 text-sm text-brand-900 ring-1 ring-brand-200">
+              <Icon name="sparkle" className="h-5 w-5 shrink-0 text-brand-600" />
+              <p className="min-w-0 flex-1">
+                <b>EasyGo suggests {bestWhy.journey.train.number} {bestWhy.journey.train.name}</b>: {bestWhy.why}.
+              </p>
+              <button className="btn-ghost bg-white px-3 py-1.5 text-xs" onClick={() => askEasyGo(`${A.city} to ${B.city} on ${fmtDate(date)}`)}>
+                Ask EasyGo
+              </button>
+              <Link href={`/trains/class-guide?from=${from}&to=${to}#quiz`} className="btn-ghost bg-white px-3 py-1.5 text-xs">
+                Help me pick a class
+              </Link>
+            </div>
+          )}
+
           {quota === "TQ" && (
             <div className="mt-4 flex items-start gap-3 rounded-xl bg-sun-50 p-4 text-sm text-amber-900 ring-1 ring-amber-200">
               <Icon name="bolt" className="mt-0.5 h-4 w-4 shrink-0" />
-              Tatkal opens one day before the journey: 10:00 AM for AC classes and 11:00 AM for Sleeper. Tatkal fares include an extra charge.
+              <span className="flex-1">
+                Tatkal opens one day before the journey: 10:00 AM for AC classes and 11:00 AM for Sleeper. Tatkal fares include an extra charge.
+              </span>
+              <Link href={`/trains/tatkal?from=${from}&to=${to}`} className="font-semibold text-brand-700 underline">
+                Open Tatkal assistant
+              </Link>
             </div>
           )}
 
           <div className="mt-4 space-y-4">
             {filtered.map((j, i) => (
               <div key={j.train.number}>
-                <JourneyCard j={j} quota={quota} today={today} highlight={classes} />
+                <JourneyCard j={j} quota={quota} today={today} highlight={classes} badges={badges.get(j.train.number) ?? []} />
                 {i === 1 && (
                   <div className="mt-4 flex items-center gap-4 rounded-2xl bg-gradient-to-r from-ink to-brand-800 p-5 text-white">
                     <Icon name="shield" className="h-8 w-8 shrink-0 text-sun" />
@@ -258,12 +285,22 @@ export function SearchResults() {
   );
 }
 
-function JourneyCard({ j, quota, today, highlight }: { j: Journey; quota: Quota; today: string; highlight: ClassCode[] }) {
+function JourneyCard({ j, quota, today, highlight, badges }: { j: Journey; quota: Quota; today: string; highlight: ClassCode[]; badges: Badge[] }) {
   const A = getStation(j.fromStop.code)!;
   const B = getStation(j.toStop.code)!;
   const arrDate = addDays(j.date, Math.floor(j.arrMin / 1440));
   return (
-    <article className="card p-4 md:p-5">
+    <article className={`card p-4 md:p-5 ${badges.includes("best") ? "ring-2 ring-brand-400" : ""}`}>
+      {badges.length > 0 && (
+        <div className="-mt-1 mb-2 flex flex-wrap gap-1.5">
+          {badges.map((b) => (
+            <span key={b} className={`chip px-2 py-0.5 text-[11px] ${BADGE_INFO[b].tone}`}>
+              {b === "best" && <Icon name="sparkle" className="h-3 w-3" />}
+              {BADGE_INFO[b].label}
+            </span>
+          ))}
+        </div>
+      )}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <TrainTitle train={j.train} className="text-base" />
@@ -280,6 +317,12 @@ function JourneyCard({ j, quota, today, highlight }: { j: Journey; quota: Quota;
             </Link>
             <Link href={`/train/${j.train.number}`} className="font-medium text-brand-700 hover:underline">
               Schedule
+            </Link>
+            <Link
+              href={`/trains/class-guide?train=${j.train.number}&from=${j.fromStop.code}&to=${j.toStop.code}&date=${j.date}#quiz`}
+              className="font-medium text-brand-700 hover:underline"
+            >
+              Which class?
             </Link>
           </div>
         </div>

@@ -69,3 +69,8 @@ export function fmtDateLong(iso: string): string {
 
 export const DAY_LETTERS = ["S", "M", "T", "W", "T", "F", "S"];
 export const DAY_NAMES = DAYS;
+
+/** Wall-clock milliseconds (for timing user actions in event handlers). */
+export function clockMs(): number {
+  return Date.now();
+}

@@ -31,6 +31,7 @@ export function refundFor(b: Booking, now: number) {
     const fare = b.farePerPax.total;
     if (b.extras.flexCancel) return sum + fare;
     if (!p.bookingStatus.startsWith("CNF")) return sum + Math.max(0, fare - 60);
+    if (b.quota === "TQ") return sum; // confirmed Tatkal tickets are non-refundable
     return sum + Math.max(0, fare - cancellationCharge(b.cls, fare, hours));
   }, 0);
 }

@@ -4,6 +4,7 @@ import { DAY_LETTERS } from "@/lib/dates";
 import { formatINR } from "@/lib/fare";
 import type { ClassCode, Train } from "@/lib/trains";
 import { TYPE_INFO } from "@/lib/trains";
+import { CLASS_GUIDE } from "@/lib/ai/classGuide";
 
 export function availTone(a: Availability) {
   switch (a.kind) {
@@ -58,9 +59,12 @@ export function ClassTile({
   const body = (
     <>
       <span className="flex items-center justify-between gap-2">
-        <span className="text-sm font-bold">{cls}</span>
+        <span className="text-sm font-bold" title={CLASS_GUIDE[cls].plain}>
+          {cls}
+        </span>
         <span className="text-sm font-semibold text-slate-700">{formatINR(fare)}</span>
       </span>
+      <span className="block text-[10px] font-medium uppercase tracking-wide text-slate-500">{CLASS_GUIDE[cls].tagline}</span>
       <span className={`mt-1 block text-[15px] font-bold ${availTone(avail)}`}>{avail.label}</span>
       <span className="block min-h-4 leading-4">
         <ChanceText a={avail} />

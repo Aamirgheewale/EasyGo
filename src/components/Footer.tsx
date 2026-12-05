@@ -17,7 +17,8 @@ const COLS = [
       ["Station Status", "/trains/station-status"],
       ["Platform Locator", "/trains/platform-locator"],
       ["Coach Position", "/trains/coach-position"],
-      ["Tatkal Booking", "/trains/tatkal"],
+      ["Tatkal Assistant", "/trains/tatkal"],
+      ["Class Guide", "/trains/class-guide"],
     ],
   },
   {
