@@ -2,7 +2,7 @@
 
 EasyGo is a train travel web app for Indian Railways passengers. It helps you **find the right train, understand which class to book, get through Tatkal, and follow your journey**, all in one place, with a smart assistant you can talk to in English or Hinglish.
 
-> 🎓 **This is a NxtWave project, built at the LevelX offline meetup.**
+> 🎓 **This is a NxtWave project, to understandt RE (REVERSE ENGINEERING) & REA (REVERSE ENGINEERING ANYTHING), LevelX offline meetup.**
 > It is a learning and demo project: all train data is simulated, and no real tickets or payments are involved.
 
 ---
@@ -40,7 +40,7 @@ Booking trains in India is harder than it should be:
 - **Coach position**: coach order and where to stand on the platform.
 - **Find a train** by number, name or station, and a **schedule page** for every train.
 
-### Smart features (simulated AI)
+### Smart features (AI FEATURES)
 - **Ask EasyGo**: a chat assistant on every page. It understands English and everyday Hinglish (*kal*, *parso*, *subah*, *raat*, *se*, *jana hai*, *ke andar*), finds and ranks trains, explains classes, plans Tatkal, checks PNRs and live status, and remembers context for follow-ups like *"cheaper?"* or *"only AC"*.
 - **Class recommender**: scores each class against your answers (overnight or day, budget vs comfort, travelling with kids or elderly parents, AC preference) using real fares and availability.
 - **Tatkal predictor**: estimates how fast each train/class sells out and your chance of success with and without a saved kit.
