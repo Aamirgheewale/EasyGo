@@ -1,79 +1,137 @@
-# EasyGo
+# 🚆 EasyGo: Train travel, made easy
 
-EasyGo is a train travel web app built as a study project: search trains, compare classes and seat availability, book (demo) tickets, check PNR status and follow trains live.
+EasyGo is a train travel web app for Indian Railways passengers. It helps you **find the right train, understand which class to book, get through Tatkal, and follow your journey**, all in one place, with a smart assistant you can talk to in English or Hinglish.
 
-All data is **simulated**. Trains, timetables, fares, availability and live positions come from a deterministic generator in `src/lib`. No real tickets are issued and no payments are taken.
+> 🎓 **This is a NxtWave project, built at the LevelX offline meetup.**
+> It is a learning and demo project: all train data is simulated, and no real tickets or payments are involved.
 
-## Features
+---
 
-| Feature | Route |
+## 📌 The problem
+
+Booking trains in India is harder than it should be:
+
+- **Class codes are confusing.** SL, 3A, 2A, 3E, CC, EC… First-time travellers don't know what they're paying for, or which one suits them.
+- **Tatkal is a race.** Seats on popular trains sell out within a minute of opening, and most people lose because they're still typing traveller details.
+- **Waitlists are a guessing game.** Is WL 40 likely to confirm? Should you book a different train or class instead?
+- **Information is scattered.** PNR status, live train position, platform numbers and coach positions usually live in different places.
+
+## 💡 What EasyGo does about it
+
+| Problem | EasyGo's answer |
 | --- | --- |
-| Train search: same-city stations, date strip with availability, filters (class, quota, departure/arrival time, train type), sorting | `/trains/search` |
-| Booking flow: travellers, berth preferences, add-ons, fare breakdown, demo payment | `/trains/book` |
-| Ticket with seat allocation, live status updates, cancellation and refund estimate | `/trains/ticket` |
-| My Trips (upcoming / past / cancelled, stored in the browser) | `/trains/bookings` |
-| PNR status with waitlist progress and confirmation chance | `/trains/pnr-status` |
-| Live running status: position, delay per station, start-date picker | `/trains/live-status` |
-| Seat availability across the next 30 days | `/trains/seat-availability` |
-| Station status: arrivals and departures in the next N hours | `/trains/station-status` |
-| Platform locator | `/trains/platform-locator` |
-| Coach position, including where to stand on the platform | `/trains/coach-position` |
-| Find a train by number, name or station | `/trains/find` |
-| Train schedule and route (statically generated for every train) | `/train/[number]` |
-| Tatkal assistant: predictions, saved kit, one-tap booking, practice mode | `/trains/tatkal` |
-| Class guide and recommender | `/trains/class-guide` |
+| Confusing classes | A **Class Guide** that explains every class in plain words, with coach layout drawings, berth codes (LB/MB/UB/SL/SU), and a 4-question quiz that recommends the right class for *your* trip |
+| Tatkal rush | A **Tatkal Assistant** that predicts which train/class gives you the best odds, keeps a saved **Tatkal kit** for **one-tap booking** with a live countdown, suggests a **Plan B**, and lets you **practise the rush** against a timer |
+| Waitlist uncertainty | A **confirmation chance** on every waitlisted ticket, and **Best Pick** badges in search results that weigh speed, price and confirmation odds |
+| Too many places to look | One app for search, booking, PNR status, live running status, station boards, platforms and coach positions, plus **Ask EasyGo**, a chat assistant that answers questions like *"kal raat Delhi se Mumbai, AC, 3000 ke andar"* |
 
-## Smart features (simulated AI)
+---
 
-These run entirely in the browser with rules and scoring, with no API key or model. The logic lives in `src/lib/ai/`, behind small functions a real model could replace later.
+## ✨ Features
 
-| Feature | Where | What it does |
-| --- | --- | --- |
-| **Ask EasyGo** chat | Floating button on every page, and the "Ask" bar on the home page | Understands English and everyday Hinglish ("kal raat Delhi se Mumbai, AC, 3000 ke andar"). Finds and ranks trains, explains classes and berths, plans Tatkal, checks a PNR, tells you where a train is. Handles follow-ups ("cheaper?", "only AC", "what about Sunday"). |
-| **Class guide & recommender** | `/trains/class-guide` | SL / 3E / 3A / 2A / 1A / CC / EC / 2S in plain words, top-view coach layouts, berth codes (LB/MB/UB/SL/SU), a 4-question quiz that recommends a class using real fares and availability, and a side-by-side comparison. |
-| **Tatkal assistant** | `/trains/tatkal` | Predicts how fast each train/class sells out and your odds with or without a saved **Tatkal kit**. Saves travellers and payment for **one-tap booking** with a live countdown, offers a **Plan B** when it fails, and has a **practice mode** that times you against the rush. |
-| **Best Pick badges** | Search results | Labels the best overall, fastest, cheapest likely-to-confirm and best-chance trains, with a one-line reason. Every class tile now shows a plain-language subtitle. |
+### Core train features
+- **Train search**: includes all stations in a city (e.g. every Mumbai terminal), a 60-day date strip coloured by availability, filters (class, quota, departure/arrival time, train type) and sorting.
+- **Booking flow**: travellers, berth preferences, add-ons, full fare breakdown and a demo payment step. Seats and berths are allocated on the ticket.
+- **My Trips**: upcoming, past and cancelled tickets, with cancellation and refund estimates.
+- **PNR status**: booking vs current status, waitlist movement and chart status.
+- **Live running status**: where the train is now and the delay at every station.
+- **Seat availability** for the next 30 days on any train.
+- **Station status & platform locator**: arrivals, departures and platforms for the next few hours.
+- **Coach position**: coach order and where to stand on the platform.
+- **Find a train** by number, name or station, and a **schedule page** for every train.
 
-Modules:
+### Smart features (simulated AI)
+- **Ask EasyGo**: a chat assistant on every page. It understands English and everyday Hinglish (*kal*, *parso*, *subah*, *raat*, *se*, *jana hai*, *ke andar*), finds and ranks trains, explains classes, plans Tatkal, checks PNRs and live status, and remembers context for follow-ups like *"cheaper?"* or *"only AC"*.
+- **Class recommender**: scores each class against your answers (overnight or day, budget vs comfort, travelling with kids or elderly parents, AC preference) using real fares and availability.
+- **Tatkal predictor**: estimates how fast each train/class sells out and your chance of success with and without a saved kit.
+- **Best Pick ranking**: highlights the best overall, fastest, cheapest likely-to-confirm and best-chance trains, with a one-line reason.
 
-- `ai/parser.ts`: rule-based language understanding (cities and aliases, Hinglish words, dates like "kal"/"parso"/"next Friday", time of day, classes, budget, Tatkal, PNR and train numbers).
-- `ai/assistant.ts`: turns a parsed message plus conversation context into a reply with train cards, links and suggestions.
-- `ai/rank.ts`: blends duration, price, confirmation chance and departure time into one score.
-- `ai/classGuide.ts`: class knowledge base and the weighted recommender.
-- `ai/tatkal.ts`: sell-out and success predictions, the seat countdown during a rush, Plan B, and Tatkal kit storage.
+> The "AI" is rule-based and runs entirely in the browser, with **no API keys and no external services**. It's built as dictionaries, patterns and scoring functions in `src/lib/ai/`, kept behind small functions so a real language model could replace it later.
 
-## JSON API
+---
 
-- `GET /api/stations?q=pune`
-- `GET /api/trains/search?from=NDLS&to=MMCT&date=2026-12-20&quota=GN`
-- `GET /api/trains/12327`
-- `GET /api/live/12327?start=2026-12-05`
-- `GET /api/pnr/4521378890` (sample tickets only)
+## 🛠️ Tech stack
 
-## How the mock data works
+- **Next.js 16** (App Router, Cache Components) + **React 19**
+- **TypeScript**
+- **Tailwind CSS 4**
+- No database or backend services. Data is generated deterministically, and bookings and your Tatkal kit are saved in the browser (localStorage).
+- Deployable on **Vercel** with zero configuration.
 
-- `src/lib/stations.ts`: about 75 major stations, with search and same-city grouping.
-- `src/lib/trains.ts`: around 35 corridors produce about 270 trains (Rajdhani, Shatabdi, Vande Bharat, Duronto, Superfast and more) with stops, times, platforms, running days and classes.
-- `src/lib/fare.ts`: fares built from per-km rates plus reservation, superfast, catering, Tatkal and GST charges.
-- `src/lib/availability.ts`: seeded availability (AVL / RAC / WL / Regret) that tightens as the date gets closer, plus a confirmation-chance estimate.
-- `src/lib/live.ts`: simulated delays and the train's position at the current time (IST).
-- `src/lib/bookings.ts`: seat and berth allocation, PNR status over time, sample PNRs.
+## 📂 Project structure
 
-Because everything is seeded, the same train and date always give the same answer.
+```
+src/
+├── app/                    # Pages (App Router) and JSON API routes
+│   ├── page.tsx            # Home: search, Ask bar, tools, popular routes
+│   ├── train/[number]/     # Train schedule pages
+│   ├── trains/             # search, book, ticket, bookings, pnr-status, live-status,
+│   │                       # seat-availability, station-status, platform-locator,
+│   │                       # coach-position, find, tatkal, class-guide
+│   └── api/                # /api/stations, /api/trains/search, /api/trains/[number],
+│                           # /api/live/[number], /api/pnr/[pnr]
+├── components/             # Header, search form, train cards, chat assistant, layouts…
+└── lib/
+    ├── stations.ts         # ~75 major stations
+    ├── trains.ts           # ~270 trains generated from 35 corridors
+    ├── fare.ts             # Fare rules (reservation, superfast, Tatkal, GST…)
+    ├── availability.ts     # AVL / RAC / WL / Regret + confirmation chance
+    ├── live.ts             # Simulated delays and live position
+    ├── bookings.ts         # Seat allocation, PNR status, cancellation
+    └── ai/                 # parser, assistant, ranking, class guide, Tatkal predictor
+```
 
-## Run locally
+## 🔌 JSON API
+
+| Endpoint | Returns |
+| --- | --- |
+| `GET /api/stations?q=pune` | Matching stations |
+| `GET /api/trains/search?from=NDLS&to=MMCT&date=2026-12-20` | Trains with fares and availability |
+| `GET /api/trains/12327` | Train details, timetable and coach order |
+| `GET /api/live/12327` | Simulated live running status |
+| `GET /api/pnr/4521378890` | A sample PNR status |
+
+---
+
+## 🚀 Getting started
+
+**Prerequisites:** Node.js 20 or newer, and Git.
 
 ```bash
+git clone https://github.com/Aamirgheewale/EasyGo.git
+cd EasyGo
 npm install
 npm run dev
 ```
 
-Open http://localhost:3000.
+Open **http://localhost:3000**.
 
-## Deploy on Vercel
+Other commands:
 
-1. Import this repository in Vercel (**Add New → Project**).
-2. Keep the defaults (Framework: Next.js, build command `next build`).
-3. Deploy. No environment variables are needed.
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Start the development server |
+| `npm run build` | Create a production build |
+| `npm start` | Run the production build |
+| `npm run lint` | Check the code with ESLint |
 
-Built with Next.js 16 (App Router, Cache Components), React 19, Tailwind CSS 4 and TypeScript.
+### Try these
+- Ask the assistant: *"kal subah Pune jana hai Mumbai se"*, *"SL vs 3A?"*, *"Tatkal Delhi to Lucknow"*, *"Where is 12327?"*
+- Open **Class Guide** and take the quiz.
+- Open **Tatkal**: pick a route, save a kit, then hit *"Demo: simulate a fresh window opening"* and book in one tap, or try **Practice the rush**.
+
+## ☁️ Deploy on Vercel
+
+1. In Vercel, choose **Add New → Project** and import this repository.
+2. Keep the defaults (framework: Next.js). No environment variables are needed.
+3. Click **Deploy**. Every push to `main` then deploys automatically.
+
+---
+
+## ⚠️ Disclaimer
+
+EasyGo is a **learning project** and is not affiliated with Indian Railways, IRCTC or any booking platform. Trains, timetables, fares, seat availability, live positions and PNRs are **simulated**. No real tickets are issued and no payments are taken.
+
+## 🙏 Acknowledgements
+
+Built as part of the **NxtWave LevelX offline meetup**.
